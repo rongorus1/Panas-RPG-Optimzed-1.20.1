@@ -4,6 +4,71 @@ Versión extensa para la página del proyecto. El archivo corto para GitHub est�
 
 ---
 
+# Panas RPG 2.2 — Expediciones de la Forja, compatibilidad y rendimiento
+
+**Minecraft:** 1.20.1 · **Forge:** 47.4.10 · **Java:** 17
+**Mods:** 290 JAR (289 de 2.1 + ForgeRust; AllTheLeaks 1.1.4 → 1.1.6) · **Estado:** borrador local sin publicar · **Fecha:** por confirmar
+
+## ⚒️ Fase IX — Expediciones de la Forja (10 misiones nuevas)
+
+La Fase IX suma **10 misiones** (7 principales y 3 opcionales) y el modpack llega a **197 misiones en 14 capítulos**. Completa «Mapa de la expedición» para desbloquear «Carta de la Forja».
+
+- 📜 **Carta de la Forja:** entrega un libro y 4 hojas de papel. Recompensa: 16 antorchas.
+- 🏕️ **Campamento de salida:** prepara una fogata, una cama blanca y un cofre. Recompensa: 4 monedas de hierro.
+- 🍚 **Provisiones entregadas:** 8 raciones de arroz cocido y 2 Fish and Chips de Aquaculture Delight. Recompensa: 6 monedas de hierro.
+- 🚉 **Estación de partida:** una estación de vías (`create:track_station`) y un horario (`create:schedule`). Recompensa: 6 monedas de hierro.
+- 🏖️ **La costa en el mapa:** visita una playa. Requiere «Provisiones entregadas» y «Estación de partida». Recompensa: 4 monedas de hierro.
+- 🪶 **Rastro arqueológico:** limpia hallazgos con el cepillo y entrega 2 fragmentos de Better Archeology. Recompensa: 8 monedas de hierro.
+- 🛟 **Rescate del equipo** *(opcional)*: confirma un rescate en equipo. Recompensa: 8 antorchas.
+- 🗺️ **Hallazgo de regreso:** mapa y 2 fragmentos de artefacto de Better Archeology. Recompensa: 10 monedas de hierro.
+- 🤝 **Mercado entre panas** *(opcional)*: confirma un intercambio con tu equipo. Sin monedas.
+- 🎪 **Feria de oficios** *(opcional)*: Precision Mechanism de Create, Novice Spell Book de Ars Nouveau y 4 arroz cocido. Recompensa: 8 monedas de hierro.
+
+En total, las misiones nuevas reparten hasta **46 monedas de hierro** y **24 antorchas** por jugador. Se mantienen los 14 capítulos y todos los IDs anteriores.
+
+## 🐛 Correcciones de compatibilidad
+
+- **AllTheLeaks 1.1.6 (antes 1.1.4):**
+  - `preventSearchIgnoredItems: false` evita el mixin incompatible sobre `ElementSearch` de JEI.
+  - `skipMods: ["entity_model_features"]` excluye el parche de AllTheLeaks que buscaba una clase inexistente en EMF 3.3.12 (EMF sigue activo).
+  - Se conserva `ingredientDedupe: false` (el crash de mochilas de 1.9.4) y `resourceLocationDedupe: true`.
+- **ModernFix 5.27.91:** se retiró la anulación `mixin.perf.clear_mixin_classinfo=true`; vuelve a su valor por defecto (`false`). Desaparece la excepción de metadatos de `LuaException` de ComputerCraft. Se conservan `deduplicate_location`, `dynamic_resources` y `faster_item_rendering`.
+- **JEI 15.74.0.227:** `tooltipSearchMode = DISABLED` deja de indexar el texto de las descripciones emergentes. En la prueba con los mismos 28.175 ingredientes, el índice diferido pasó de **12.520 ms a 335 ms** (12,5 s → 0,3 s de trabajo en esa fase de carga; no es un ahorro de CPU en reposo). La búsqueda por nombre, mod y etiqueta y las recetas (R/U) siguen funcionando; solo se pierde la búsqueda por texto de descripciones.
+
+## ⌨️ Teclas
+
+- **Ars Nouveau — abrir libro:** `C` → `H`
+- **Better Looting — recoger:** `H` → `C`
+- **FTB Quests — abrir misiones:** sin tecla → `U`
+- **Wall Jump — salto en pared:** sin tecla → `Shift izquierdo`
+- **Se liberan:** Ponder (`W`), TrashSlot alternar (`T`) y borrar todo (`Shift+Borrar`), JourneyMap waypoint a pantalla completa (`B`) y chat a pantalla completa (`C`), y la selección de shaders de Oculus (`O`).
+- **`toggleSprint`:** activado (correr se alterna con una pulsación, sin mantener).
+- *Nota:* `U` coincide con «JEI — mostrar usos» y `Shift izquierdo` con agacharse/Jade/JEI; si te molesta, reasígnalas en Controles.
+
+## 🎨 Ajustes gráficos
+
+- **Embeddium:** `leaves_quality` FAST → **FANCY** (hojas con transparencia), `use_fog_occlusion` true → **false**; se mantienen `chunk_builder_threads` en automático, `weather_quality` FAST y `cpu_render_ahead_limit` 3.
+- **`mipmapLevels`:** 4 → **2**.
+- **Packs de recursos activos:** se quitaron `panas-hojas-hd.zip` y `naturalist:custom_spawn_eggs`; el resto de la lista no cambia (Enchantment Glows, HyperPunchy, Punchy, FreshAnimations, Nautilus3D, panas-hojas, HIDYKs REALM, LANOSTRYs JOURNEY…).
+- **Guía de Supervivencia (Patchouli):** nueva entrada «Guía de las fases» (14 fases, 15 páginas) con la referencia a la Fase IX y a la ruta «Expediciones de la Forja».
+
+## ⚙️ ForgeRust 1.20.1 — porte no oficial (prueba local) · créditos y licencia
+
+- **Original:** **ForgeRust**, de **ASTROBLASE / ASTRO** — <https://www.curseforge.com/minecraft/mc-mods/forgerust> · licencia **All Rights Reserved**.
+- **Qué es:** mod híbrido Java + Rust de optimización (RAM, FPS, generación de mundo).
+- **En esta instancia:** `forgerust-1.20.1-fr05.jar` (`0.1.0-forge1.20.1-test`, runtime nativo `0.1.7.4-alpha`, «FR05»): adaptación **no oficial y privada** a Minecraft 1.20.1 / Forge 47.x / Java 17. No es un lanzamiento oficial ni está respaldada por ASTROBLASE.
+- **Fines éticos:** este porte se hizo únicamente para probar en local cómo se comportaría ForgeRust en la versión 1.20.1. No se busca lucrar ni atribuirnos el mod: se solicitó permiso al autor de buena fe para no obrar de mala fe. Si ASTROBLASE lo desea, puede tomar esta adaptación como idea para portar ForgeRust a 1.20.1 de forma oficial (o pedir que se retire); mientras no haya respuesta afirmativa, no se distribuye.
+- **Qué incluye:** runtime nativo (NATIVE_ACTIVE), generación de mundo paralela, carga de regiones (`fastRegionCodec`, `parallelRegionRead`, `fastChunkDecode`, `adaptiveChunkStream`), compactación de chunks fríos, descompresión G1 adaptativa (`adaptiveG1HeapUncommit`), culling de hojas (`HOLLOW`), caché de ancho de texto, culling temprano de ítems/orbes y presupuesto adaptativo (FR05).
+- **Licencia:** al ser All Rights Reserved, permite uso personal y que los modpacks publicados lo incluyan **solo** como dependencia oficial de CurseForge/Modrinth (nunca empaquetando ni re-alojando el JAR) y prohíbe modificarlo o distribuir derivados sin permiso escrito. Por eso este porte **no se incluye en el ZIP/RAR ni en GitHub**: es solo una prueba local de la instancia. Para publicarlo haría falta permiso de ASTROBLASE o usar la versión oficial por su canal.
+
+## 📦 Mods y notas
+
+- **290 JAR** en la instancia: 289 de 2.1 − AllTheLeaks 1.1.4 + AllTheLeaks 1.1.6 + ForgeRust 1.20.1. El resto de mods no cambia (mismos hashes).
+- No hace falta mundo nuevo: misiones, progreso y puntos se conservan.
+- **Pendiente antes de publicar:** validar la Fase IX con dos jugadores y la respuesta de ASTROBLASE a la solicitud de permiso de ForgeRust (mientras tanto, el porte no se distribuye; ver arriba).
+
+---
+
 # Panas RPG 2.1 — Expediciones, cocina y cooperación
 
 **Minecraft:** 1.20.1 · **Forge:** 47.4.10 · **Java:** 17
