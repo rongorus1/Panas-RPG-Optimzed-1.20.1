@@ -2,6 +2,40 @@
 
 All notable changes to Panas RPG will be documented here.
 
+## [Unreleased]
+
+### Added
+
+- **Fase IX — Expediciones de la Forja:** 10 misiones nuevas en `config/ftbquests/quests/chapters/fase9_cooperacion.snbt` (7 principales + 3 opcionales): «Carta de la Forja», «Campamento de salida», «Provisiones entregadas», «Estación de partida», «La costa en el mapa», «Rastro arqueológico», «Rescate del equipo», «Hallazgo de regreso», «Mercado entre panas» y «Feria de oficios». La fase pasa de 6 a 16 misiones y el pack a 197 misiones en 14 capítulos. Reparten hasta 46 monedas de hierro y 24 antorchas por jugador.
+- **Guía de Supervivencia (Patchouli):** nueva entrada «Guía de las fases» (14 fases, 15 páginas) con la Fase IX y la ruta «Expediciones de la Forja».
+- **ForgeRust 1.20.1 (porte no oficial, prueba local):** `mods/forgerust-1.20.1-fr05.jar` (`0.1.0-forge1.20.1-test`, runtime `0.1.7.4-alpha`). Runtime nativo, worldgen paralelo, carga de regiones, compactación de chunks fríos, G1 adaptativo, culling de hojas `HOLLOW`, caché de texto, culling temprano de orbes/ítems y presupuesto adaptativo FR05. Créditos: ForgeRust original de **ASTROBLASE / ASTRO** (https://www.curseforge.com/minecraft/mc-mods/forgerust), All Rights Reserved; el porte no es oficial ni está respaldado por el autor y no se distribuye (ver Notas).
+
+### Changed
+
+- **AllTheLeaks 1.1.4 → 1.1.6** (`config/alltheleaks.json`: `preventSearchIgnoredItems: false`, `skipMods: ["entity_model_features"]`; se conservan `ingredientDedupe: false` y `resourceLocationDedupe: true`).
+- **Teclas:** Ars Nouveau «abrir libro» `C` → `H`; Better Looting «recoger» `H` → `C`; FTB Quests «misiones» sin tecla → `U`; Wall Jump sin tecla → `Shift izquierdo`. Se liberan Ponder (`W`), TrashSlot (`T`, `Shift+Borrar`), JourneyMap waypoint/chat a pantalla completa (`B`, `C`) y la selección de shaders de Oculus (`O`). `toggleSprint: true`.
+- **Embeddium:** `leaves_quality` FAST → FANCY; `use_fog_occlusion` true → false. Se mantienen `chunk_builder_threads` automático, `weather_quality` FAST y `cpu_render_ahead_limit` 3.
+- **`options.txt`:** `mipmapLevels` 4 → 2; se quitan de packs activos `panas-hojas-hd.zip` y `naturalist:custom_spawn_eggs`.
+- **Conteo:** 290 JAR (2.1: 289).
+
+### Fixed
+
+- **AllTheLeaks + JEI/EMF:** 1.1.6 con `preventSearchIgnoredItems=false` y `skipMods=["entity_model_features"]` evita el fallo de inyección sobre `ElementSearch` de JEI y el parche de EMF con clase inexistente.
+- **ModernFix:** se retira `mixin.perf.clear_mixin_classinfo=true` (vuelve al default `false`); desaparece la excepción de metadatos de `LuaException` de ComputerCraft. Se conservan `deduplicate_location`, `dynamic_resources` y `faster_item_rendering`.
+- **JEI:** `tooltipSearchMode = DISABLED`; en la prueba con 28.175 ingredientes el índice diferido bajó de 12.520 ms a 335 ms. Rendimiento de carga; no es CPU en reposo.
+- **Fase IX:** se restauraron las seis listas de dependencias tras la reasignación de IDs por FTB Quests. «La costa en el mapa» vuelve a requerir tanto «Provisiones entregadas» como «Estación de partida».
+
+### Notes
+
+- **ForgeRust (licencia y créditos):** original de **ASTROBLASE / ASTRO** (https://www.curseforge.com/minecraft/mc-mods/forgerust), All Rights Reserved. La licencia permite uso personal y enlazarlo en modpacks públicos solo mediante dependencia oficial de CurseForge/Modrinth, nunca empaquetando el JAR; prohíbe modificarlo o distribuir derivados sin permiso. El porte 1.20.1 es una prueba privada de la instancia y no se incluye en ZIP/RAR/GitHub. Se hizo con fines éticos, solo para probar cómo rendiría el mod en 1.20.1; se solicitó permiso al autor de buena fe y, si lo desea, puede tomar la idea para portarlo oficialmente a esa versión.
+- **No hace falta mundo nuevo:** se conservan progreso, puntos y recompensas.
+- **Pendiente:** validar la Fase IX con dos jugadores (entregas, cobro individual y reintentos) y la respuesta de ASTROBLASE a la solicitud de permiso de ForgeRust antes de publicar (mientras tanto, no se distribuye).
+
+### Validation
+
+- Capítulos: 14; misiones: 197 (Fase IX: 16). `fase9_cooperacion.snbt` restaurado con SHA-256 `16cb7c3393561872d3319eb1e92f287d4db63e5be4657609d3d92ae9fef609ef` (copia validada del 29/11).
+- Configs de rendimiento (Embeddium, AllTheLeaks, ModernFix, JEI, Ixeris, FML, Smooth Boot, Forge Client) verificadas por hash; 290 JAR, sin cambios de hash en los 288 mods no modificados.
+
 ## [2.1.0] - 2026-11-15
 
 ### Added
