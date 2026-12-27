@@ -88,6 +88,16 @@ Usa nuestro launcher **Panas RPG Launcher**, creado para jugar sin problemas: si
 
 En Insights -> Pulse/Contributors/Traffic puedes ver descargas, commits y contribuidores. Si quieres contribuir con optimizaciones o traducciones, abre un Pull Request.
 
+## Verificación del export (mantenimiento)
+
+Antes de cada release, el verificador de solo lectura comprueba JSON de datos, IDs y dependencias de FTB Quests, categorías Patchouli, metadatos y funciones Paxi, referencias de imágenes FancyMenu e integridad del ZIP:
+
+```powershell
+python tools/audit_pack.py "D:\mine\modpack\Panas RPG 2.0.zip"
+python tools/audit_pack.py "D:\mine\modpack\Panas RPG 2.0.zip" --instance "C:\Users\User\AppData\Roaming\PrismLauncher\instances\panas principal\minecraft"
+```
+
+El informe marca respaldos y vistas previas para revisión; no borra ni corrige archivos. Un resultado estático correcto no reemplaza una instalación limpia ni pruebas en partida.
 ## Licencia
 
 [MIT](LICENSE)
