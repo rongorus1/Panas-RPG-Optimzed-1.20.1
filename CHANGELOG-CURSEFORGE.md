@@ -7,7 +7,7 @@ Versión extensa para la página del proyecto. El archivo corto para GitHub est�
 # Panas RPG 2.2 — Expediciones de la Forja, compatibilidad y rendimiento
 
 **Minecraft:** 1.20.1 · **Forge:** 47.4.10 · **Java:** 17
-**Mods:** 290 JAR (289 de 2.1 + ForgeRust; AllTheLeaks 1.1.4 → 1.1.6) · **Estado:** borrador local sin publicar · **Fecha:** por confirmar
+**Mods:** 289 JAR (los mismos de 2.1; AllTheLeaks 1.1.4 → 1.1.6) · **Estado:** corregido tras rechazo de CurseForge; listo para reenviar · **Fecha:** 29/12/2026
 
 ## ⚒️ Fase IX — Expediciones de la Forja (10 misiones nuevas)
 
@@ -57,13 +57,14 @@ En total, las misiones nuevas reparten hasta **46 monedas de hierro** y **24 ant
 - **Original:** **ForgeRust**, de **ASTROBLASE / ASTRO** — <https://www.curseforge.com/minecraft/mc-mods/forgerust> · licencia **All Rights Reserved**.
 - **Qué es:** mod híbrido Java + Rust de optimización (RAM, FPS, generación de mundo).
 - **En esta instancia:** `forgerust-1.20.1-fr05.jar` (`0.1.0-forge1.20.1-test`, runtime nativo `0.1.7.4-alpha`, «FR05»): adaptación **no oficial y privada** a Minecraft 1.20.1 / Forge 47.x / Java 17. No es un lanzamiento oficial ni está respaldada por ASTROBLASE.
+- **No incluido en el ZIP:** CurseForge rechazó `overrides/mods/forgerust-1.20.1-fr05.jar` por no figurar en la lista de mods no-CurseForge aprobados; se retiró del ZIP de 2.2 (junto con sus dos configs) y no se distribuye.
 - **Fines éticos:** este porte se hizo únicamente para probar en local cómo se comportaría ForgeRust en la versión 1.20.1. No se busca lucrar ni atribuirnos el mod: se solicitó permiso al autor de buena fe para no obrar de mala fe. Si ASTROBLASE lo desea, puede tomar esta adaptación como idea para portar ForgeRust a 1.20.1 de forma oficial (o pedir que se retire); mientras no haya respuesta afirmativa, no se distribuye.
 - **Qué incluye:** runtime nativo (NATIVE_ACTIVE), generación de mundo paralela, carga de regiones (`fastRegionCodec`, `parallelRegionRead`, `fastChunkDecode`, `adaptiveChunkStream`), compactación de chunks fríos, descompresión G1 adaptativa (`adaptiveG1HeapUncommit`), culling de hojas (`HOLLOW`), caché de ancho de texto, culling temprano de ítems/orbes y presupuesto adaptativo (FR05).
 - **Licencia:** al ser All Rights Reserved, permite uso personal y que los modpacks publicados lo incluyan **solo** como dependencia oficial de CurseForge/Modrinth (nunca empaquetando ni re-alojando el JAR) y prohíbe modificarlo o distribuir derivados sin permiso escrito. Por eso este porte **no se incluye en el ZIP/RAR ni en GitHub**: es solo una prueba local de la instancia. Para publicarlo haría falta permiso de ASTROBLASE o usar la versión oficial por su canal.
 
 ## 📦 Mods y notas
 
-- **290 JAR** en la instancia: 289 de 2.1 − AllTheLeaks 1.1.4 + AllTheLeaks 1.1.6 + ForgeRust 1.20.1. El resto de mods no cambia (mismos hashes).
+- **289 JAR** en el ZIP de 2.2: los de 2.1 con AllTheLeaks 1.1.4 → 1.1.6; el resto de mods no cambia (mismos hashes). ForgeRust 1.20.1 (prueba local) **no** se distribuye: CurseForge rechazó su JAR en `overrides/mods`.
 - No hace falta mundo nuevo: misiones, progreso y puntos se conservan.
 - **Pendiente antes de publicar:** validar la Fase IX con dos jugadores y la respuesta de ASTROBLASE a la solicitud de permiso de ForgeRust (mientras tanto, el porte no se distribuye; ver arriba).
 
