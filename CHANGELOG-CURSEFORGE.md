@@ -4,10 +4,10 @@ Versión extensa para la página del proyecto. El archivo corto para GitHub est�
 
 ---
 
-# Panas RPG 2.2 — Expediciones de la Forja, compatibilidad y rendimiento
+# Panas RPG 2.2 — Expediciones de la Forja, ForgeRust oficial y estabilidad
 
 **Minecraft:** 1.20.1 · **Forge:** 47.4.10 · **Java:** 17
-**Mods:** 289 JAR (los mismos de 2.1; AllTheLeaks 1.1.4 → 1.1.6) · **Estado:** corregido tras rechazo de CurseForge; listo para reenviar · **Fecha:** 29/12/2026
+**Mods:** 288 JAR del pack + **ForgeRust 1.1.1 oficial** como dependencia de CurseForge (289 en la instancia) · **Fecha:** 02/01/2027
 
 ## ⚒️ Fase IX — Expediciones de la Forja (10 misiones nuevas)
 
@@ -35,6 +35,14 @@ En total, las misiones nuevas reparten hasta **46 monedas de hierro** y **24 ant
 - **ModernFix 5.27.91:** se retiró la anulación `mixin.perf.clear_mixin_classinfo=true`; vuelve a su valor por defecto (`false`). Desaparece la excepción de metadatos de `LuaException` de ComputerCraft. Se conservan `deduplicate_location`, `dynamic_resources` y `faster_item_rendering`.
 - **JEI 15.74.0.227:** `tooltipSearchMode = DISABLED` deja de indexar el texto de las descripciones emergentes. En la prueba con los mismos 28.175 ingredientes, el índice diferido pasó de **12.520 ms a 335 ms** (12,5 s → 0,3 s de trabajo en esa fase de carga; no es un ahorro de CPU en reposo). La búsqueda por nombre, mod y etiqueta y las recetas (R/U) siguen funcionando; solo se pierde la búsqueda por texto de descripciones.
 
+## 🧯 Estabilidad: crashes y avisos corregidos (02/01/2027)
+
+- **Crash «Exception ticking world» (`InjectionError: LVT in StructureTemplate::m_230328_`).** Al generar un `NbtDungeon` de Repurposed Structures, el mixin `placeInWorld_loadBlockEntity` de Structure Gel API fallaba al capturar las variables locales. Causa: **Structure Layout Optimizer 1.0.11** usa el azúcar `@Local` de **MixinExtras 0.4.1** (que trae empaquetado) sobre `StructureTemplate.placeInWorld`, mientras **ForgeRust 1.1.1** trae **MixinExtras 0.5.0**: Mixin no podía cargar la clase generada `LocalRefImpl` (`ClassNotFoundException`) → `NullPointerException` en `MixinVerifier` → `LVT ... Expected Iterator / Found StructureBlockInfo` → crash del servidor integrado (informes `crash-2027-01-02_08.54.02-server.txt` y `09.06.37-server.txt`). **Arreglo:** se retira **Structure Layout Optimizer** (JAR y `structure_layout_optimizer.jsonc`); actualizar a 1.0.12 no sirve porque sigue empaquetando MixinExtras 0.4.1. Verificado cargando y guardando el mundo sin errores nuevos.
+- **Worldgen paralelo de ForgeRust.** `parallelWorldGen = false` en `config/forgerust-common.toml`: con el worldgen paralelo activo, la primera carga de `StructureTemplate` podía ocurrir en hilos ForkJoin y disparar el mismo fallo de LVT. Se mantienen las demás optimizaciones de ForgeRust (ruido/clima/acuífero, carga de regiones, compactación de chunks fríos, `adaptiveG1HeapUncommit`, `dfuBoundedCacheCap`, `entityContactCheckSkip`, etc.).
+- **Aviso `[ForgeRust SafeGuard] Archive Byte-Array Deduplicator`.** ForgeRust 1.1.1 intentaba leer con `Unsafe.objectFieldOffset` un campo del *record* `UnionFileSystem$EmbeddedFileSystemMetadata`, y Java 17 lanza `UnsupportedOperationException: can't get field offset on a record class`; el SafeGuard apagaba la función y lo avisaba en el chat. **Arreglo:** `archiveByteDeduplication = false` (la función ya quedaba desactivada; así no aparece el aviso).
+- **Aviso `[ForgeRust SafeGuard] JEI Deferred & Compact Search`.** `jeiLoadingMode = "BACKGROUND_WARMUP"` lanzaba una segunda carga de JEI 4 s después del login, en paralelo con **JEAsync**; la segunda pasada chocaba con la primera (`create:automatic_shapeless` ya registrado; `SmithingTransformRecipe` ya tenía extensión → `IllegalArgumentException`), el SafeGuard desactivaba la función y la carga de JEAsync se quedaba con plugins saltados (`jei:minecraft`, `sophisticatedbackpacks:default`, `create:jei_plugin`, `railways:jei_plugin`, `create_enchantment_industry:jei`). **Arreglo:** `jeiLoadingMode = "VANILLA"` en `config/forgerust-client.toml`; JEI queda solo en manos de JEAsync.
+- **Nota conocida (sin crash):** el mixin `forgerust.compat.mixins.json:RecipeManagerInternalMixin` no consigue inyectar en `RecipeManagerInternal` de JEI 15.74 (`InvalidInjectionException`, WARN); el resto de ForgeRust funciona normal.
+
 ## ⌨️ Teclas
 
 - **Ars Nouveau — abrir libro:** `C` → `H`
@@ -49,24 +57,36 @@ En total, las misiones nuevas reparten hasta **46 monedas de hierro** y **24 ant
 
 - **Embeddium:** `leaves_quality` FAST → **FANCY** (hojas con transparencia), `use_fog_occlusion` true → **false**; se mantienen `chunk_builder_threads` en automático, `weather_quality` FAST y `cpu_render_ahead_limit` 3.
 - **`mipmapLevels`:** 4 → **2**.
-- **Packs de recursos activos:** se quitaron `panas-hojas-hd.zip` y `naturalist:custom_spawn_eggs`; el resto de la lista no cambia (Enchantment Glows, HyperPunchy, Punchy, FreshAnimations, Nautilus3D, panas-hojas, HIDYKs REALM, LANOSTRYs JOURNEY…).
-- **Guía de Supervivencia (Patchouli):** nueva entrada «Guía de las fases» (14 fases, 15 páginas) con la referencia a la Fase IX y a la ruta «Expediciones de la Forja».
+- **Packs de recursos activos:** se quitaron `panas-hojas-hd.zip` y `naturalist:custom_spawn_eggs`; se **re-añadió `panas-hojas-fast-cutout.zip`** (hojas HD transparentes en Gráficos Rápidos, ya activo el 17/11) detrás de `panas-hojas.zip`. Lista actual: Enchantment Glows, HIDYKs REALM (+ compat EatingAnimation), HyperPunchy, Punchy refined, FreshAnimations, Nautilus3D, panas-hojas, **panas-hojas-fast-cutout**, LANOSTRYs JOURNEY.
+- **Shaders (Oculus):** activado **Sildur's Vibrant Shaders v1.52 High-MB** (`enableShaders=true`, `maxShadowRenderDistance=6`, `colorSpace=SRGB`).
+- **Guía de Supervivencia (Patchouli):**
+  - Nueva entrada «Guía de las fases» (14 fases, 15 páginas) con la Fase IX y la ruta «Expediciones de la Forja», y página «Ruta de la Forja» en «Expediciones y Cooperación» (8 páginas).
+  - **Versión del libro actualizada de 2.0.0 a 2.2.0** en `patchouli_books/guia_supervivencia/book.json` (`macros.version`); la portada, Créditos, Controles y los avisos de reporte ya muestran «Panas RPG 2.2.0».
 
-## ⚙️ ForgeRust 1.20.1 — porte no oficial (prueba local) · créditos y licencia
+## ⚙️ ForgeRust 1.1.1 oficial (Forge 1.20.1) — créditos, licencia y configuración
 
-- **Original:** **ForgeRust**, de **ASTROBLASE / ASTRO** — <https://www.curseforge.com/minecraft/mc-mods/forgerust> · licencia **All Rights Reserved**.
-- **Qué es:** mod híbrido Java + Rust de optimización (RAM, FPS, generación de mundo).
-- **En esta instancia:** `forgerust-1.20.1-fr05.jar` (`0.1.0-forge1.20.1-test`, runtime nativo `0.1.7.4-alpha`, «FR05»): adaptación **no oficial y privada** a Minecraft 1.20.1 / Forge 47.x / Java 17. No es un lanzamiento oficial ni está respaldada por ASTROBLASE.
-- **No incluido en el ZIP:** CurseForge rechazó `overrides/mods/forgerust-1.20.1-fr05.jar` por no figurar en la lista de mods no-CurseForge aprobados; se retiró del ZIP de 2.2 (junto con sus dos configs) y no se distribuye.
-- **Fines éticos:** este porte se hizo únicamente para probar en local cómo se comportaría ForgeRust en la versión 1.20.1. No se busca lucrar ni atribuirnos el mod: se solicitó permiso al autor de buena fe para no obrar de mala fe. Si ASTROBLASE lo desea, puede tomar esta adaptación como idea para portar ForgeRust a 1.20.1 de forma oficial (o pedir que se retire); mientras no haya respuesta afirmativa, no se distribuye.
-- **Qué incluye:** runtime nativo (NATIVE_ACTIVE), generación de mundo paralela, carga de regiones (`fastRegionCodec`, `parallelRegionRead`, `fastChunkDecode`, `adaptiveChunkStream`), compactación de chunks fríos, descompresión G1 adaptativa (`adaptiveG1HeapUncommit`), culling de hojas (`HOLLOW`), caché de ancho de texto, culling temprano de ítems/orbes y presupuesto adaptativo (FR05).
-- **Licencia:** al ser All Rights Reserved, permite uso personal y que los modpacks publicados lo incluyan **solo** como dependencia oficial de CurseForge/Modrinth (nunca empaquetando ni re-alojando el JAR) y prohíbe modificarlo o distribuir derivados sin permiso escrito. Por eso este porte **no se incluye en el ZIP/RAR ni en GitHub**: es solo una prueba local de la instancia. Para publicarlo haría falta permiso de ASTROBLASE o usar la versión oficial por su canal.
+- **Original:** **ForgeRust**, de **ASTROBLASE / ASTRO** — <https://www.curseforge.com/minecraft/mc-mods/forgerust> (proyecto CurseForge `1818811`) · licencia **All Rights Reserved**.
+- **Versión oficial usada:** `forgerust-1.1.1-mc1.20.1-forge.jar` (archivo CF `10797292`, 01/01/2027, 3.877.990 bytes, SHA-256 `9334891e0a731d1cef152f9f327c8333802951caa1cd31a931580a07df3d76c8`), para Minecraft 1.20.1 / Forge 47.x. **Sustituye al porte no oficial fr05** que solo se usó como prueba local; el fr05 se retiró de la instancia.
+- **Distribución:** por su licencia All Rights Reserved **no se empaqueta el JAR**: en CurseForge se añade como **dependencia obligatoria del proyecto 1818811** (y en GitHub se descarga desde CurseForge). En la instancia de pruebas está instalado el JAR oficial.
+- **Qué aporta en este pack (según su log):** runtime nativo Rust (`NATIVE_ACTIVE`, AVX2), generación de mundo y carga de regiones aceleradas, compactación de chunks fríos, G1 adaptativo, `archiveByteDeduplication`/`dfuBoundedCacheCap` (desactivada la primera por el bug del record), culling de hojas (`HOLLOW`), caché de texto, culling temprano de ítems/orbes, caché temporal de sombras para Iris/Oculus, replay de block entities en Iris, Hi-Z compute, culling frustum AVX2, puente de visibilidad de secciones de Embeddium, salto de clima en interiores y throttle de ticks lejanos.
+- **Autodetecciones (cooperación con lo existente):** su renderizador de terreno se aparta con Embeddium/Oculus (`Detected competing terrain/shader renderer(s)`), su `RenderOcclusionCuller` se aparta con EntityCulling, omite mixins de PoseStack (Embeddium), de entidades (Radium) y 1 de worldgen en conflicto. Ningún mixin de ForgeRust aparece en la lista «tainted» de Embeddium.
+- **Configuración aplicada:**
+  - `config/forgerust-common.toml`: `parallelWorldGen = false`, `archiveByteDeduplication = false`; el resto en sus valores por defecto (`worldgen.enabled=true`, `fastRegionCodec`, `parallelRegionRead`, `fastChunkDecode`, `adaptiveChunkStream`, `coldChunkCompaction`, `adaptiveG1HeapUncommit`, `dfuBoundedCacheCap`, `entityContactCheckSkip`, `batchTrackerBroadcasts`).
+  - `config/forgerust-client.toml`: valores por defecto (culling de hojas `HOLLOW`, text cache, orb/item cull, `irisShadowCache`, `gpuHiZEntityCulling`, `terrainSectionVisibilityCulling`, etc.) con `jeiLoadingMode = "VANILLA"`.
+- **Memoria (flags JVM en `instance.cfg`):** `-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=25 -XX:+G1PeriodicGCInvokesConcurrent -XX:G1PeriodicGCInterval=30000` (añadidos a `-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200`). Hacen que G1 devuelva RAM a Windows cada 30 s y mantenga el heap comprometido alrededor de 4 GB en vez de crecer a 8 GB con los valores por defecto de ForgeRust (40/70 y 5 min). `Xms=4096` / `Xmx=10240`.
+- **Rendimiento medido (misma escena, 1900×1000, tope 120 FPS, Sildur's Vibrant, RTX 5060 / Ryzen 7 5700X):**
+  - Pack con el porte fr05: 112–120 FPS, GPU 80–86 %, 3,7–3,9 GB usados, 4,5 GB asignados.
+  - ForgeRust 1.1.1 oficial (defaults): 120 FPS (tope), GPU 49–51 %, heap asignado 8,2 GB.
+  - Configuración combinada + flags de memoria: 120 FPS (tope), GPU 43–60 %, RAM 3,97–4,37 GB, heap asignado 5,65 GB y bajando a ~4 GB con el GC periódico.
+  - Conclusión: la carga de GPU cae a la mitad manteniendo el tope de 120 FPS; los flags devuelven el uso de RAM al nivel del fr05.
 
 ## 📦 Mods y notas
 
-- **289 JAR** en el ZIP de 2.2: los de 2.1 con AllTheLeaks 1.1.4 → 1.1.6; el resto de mods no cambia (mismos hashes). ForgeRust 1.20.1 (prueba local) **no** se distribuye: CurseForge rechazó su JAR en `overrides/mods`.
+- **288 JAR de mods** en el pack: los 289 de 2.1 con **AllTheLeaks 1.1.4 → 1.1.6** y **sin Structure Layout Optimizer 1.0.11** (retirado por el crash de `StructureTemplate`). **ForgeRust 1.1.1 oficial** no se empaqueta: se añade como dependencia de CurseForge (proyecto `1818811`). En la instancia de pruebas: 289 JAR (288 + ForgeRust).
+- Si actualizas desde 2.1: descarga también ForgeRust 1.1.1 desde CurseForge (y, si lo tenías, borra `structure_layout_optimizer-forge-1.0.11.jar` y su config; no instales el porte fr05).
 - No hace falta mundo nuevo: misiones, progreso y puntos se conservan.
-- **Pendiente antes de publicar:** validar la Fase IX con dos jugadores y la respuesta de ASTROBLASE a la solicitud de permiso de ForgeRust (mientras tanto, el porte no se distribuye; ver arriba).
+- **Pendiente antes de publicar:** validar la Fase IX con dos jugadores (entregas, cobro individual y reintentos) y añadir ForgeRust como dependencia en el manifiesto de CurseForge.
+- Las pruebas experimentales de port a 1.21.1 (NeoForge/Antimatter) no forman parte de esta versión 2.2 y no se publican.
 
 ---
 
